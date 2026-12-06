@@ -14,7 +14,7 @@ var __exportStar = (this && this.__exportStar) || function(m, exports) {
     for (var p in m) if (p !== "default" && !Object.prototype.hasOwnProperty.call(exports, p)) __createBinding(exports, m, p);
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.DEFAULT_SUPER_ROLES = exports.extractRoleInfo = exports.checkPermission = exports.checkRole = exports.useHasTenantRole = exports.useHasAppRole = exports.useIsSuperAdmin = exports.usePermissions = exports.useRole = exports.useHasPermission = exports.useHasRole = exports.RoleGate = exports.theme = exports.VantaBackground = exports.PhoneLoginInput = exports.MobileUserBadge = exports.UserBadge = exports.HelloBearButton = exports.AuthButton = exports.LoginScreen = exports.useAuth = exports.AuthProvider = void 0;
+exports.DEFAULT_DEV_PERSONAS = exports.makeDevIdToken = exports.devLoginAllowed = exports.isLocalDevHost = exports.getDevIdToken = exports.DEFAULT_SUPER_ROLES = exports.extractRoleInfo = exports.checkPermission = exports.checkRole = exports.useHasTenantRole = exports.useHasAppRole = exports.useIsSuperAdmin = exports.usePermissions = exports.useRole = exports.useHasPermission = exports.useHasRole = exports.RoleGate = exports.theme = exports.VantaBackground = exports.PhoneLoginInput = exports.MobileUserBadge = exports.UserBadge = exports.HelloBearButton = exports.AuthButton = exports.LoginScreen = exports.useAuth = exports.AuthProvider = void 0;
 // Components
 var AuthContext_1 = require("./contexts/AuthContext");
 Object.defineProperty(exports, "AuthProvider", { enumerable: true, get: function () { return AuthContext_1.AuthProvider; } });
@@ -53,5 +53,12 @@ Object.defineProperty(exports, "extractRoleInfo", { enumerable: true, get: funct
 Object.defineProperty(exports, "DEFAULT_SUPER_ROLES", { enumerable: true, get: function () { return roleHelpers_1.DEFAULT_SUPER_ROLES; } });
 // Access tiers: super admin / per-app admin / per-store roles (pure; also importable as '@iris/auth/access')
 __exportStar(require("./access"), exports);
+// Dev sign-in (local development only; see src/dev/devLogin.ts)
+var devLogin_1 = require("./dev/devLogin");
+Object.defineProperty(exports, "getDevIdToken", { enumerable: true, get: function () { return devLogin_1.getDevIdToken; } });
+Object.defineProperty(exports, "isLocalDevHost", { enumerable: true, get: function () { return devLogin_1.isLocalDevHost; } });
+Object.defineProperty(exports, "devLoginAllowed", { enumerable: true, get: function () { return devLogin_1.devLoginAllowed; } });
+Object.defineProperty(exports, "makeDevIdToken", { enumerable: true, get: function () { return devLogin_1.makeDevIdToken; } });
+Object.defineProperty(exports, "DEFAULT_DEV_PERSONAS", { enumerable: true, get: function () { return devLogin_1.DEFAULT_DEV_PERSONAS; } });
 // Re-export all types from types file
 __exportStar(require("./types"), exports);

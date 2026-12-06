@@ -4,6 +4,10 @@ import { AuthService } from '../services/authService.web';
 import { AuthContextValue, AuthUser, AuthConfig, Role, Permission } from '../types';
 import { extractRoleInfo, checkRole, checkPermission, DEFAULT_SUPER_ROLES } from './roleHelpers';
 import { AccessClaims, parseClaims, isSuperAdmin, hasAppRole, hasTenantRole } from '../access/claims';
+import { DevPersona, devAuthUser, resolveDevPersonas, restoreDevSession, setDevSession } from '../dev/devLogin';
+
+// Set by the bundler: true in a development build, false in a release build.
+declare const __DEV__: boolean;
 
 /**
  * Build an AuthUser from a Firebase user, reading role/permissions from its ID
@@ -54,7 +58,16 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ auth: authProp, conf
     const { auth: defaultAuth } = require('../config/firebase.web');
     return defaultAuth;
   });
-  const [user, setUser] = useState<AuthUser | null>(null);
+  // Dev sign-in (off unless the app opts in, in a development build on a local address).
+  const [devPersonas] = useState<DevPersona[]>(() => resolveDevPersonas(config.devLogin, {
+    isDevBuild: typeof __DEV__ !== 'undefined' && __DEV__,
+    isWeb: true,
+    host: typeof window !== 'undefined' ? window.location?.hostname : null,
+  }));
+  const [devPersona, setDevPersona] = useState<DevPersona | null>(() => (devPersonas.length ? restoreDevSession(devPersonas) : null));
+  const [firebaseUser, setUser] = useState<AuthUser | null>(null);
+  // A dev session stands in for the Firebase user everywhere the app reads `user`.
+  const user = devPersona ? devAuthUser(devPersona) : firebaseUser;
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [authService] = useState(() => new AuthService(auth, config));
@@ -133,7 +146,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ auth: authProp, conf
 
   const value: AuthContextValue = {
     user,
-    loading,
+    loading: devPersona ? false : loading,
     error,
     signInWithGoogle: () => handleAuth(() => authService.signInWithGoogle()),
     signInWithApple: () => handleAuth(() => authService.signInWithApple()),
@@ -148,7 +161,18 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ auth: authProp, conf
     },
     verifyPhoneCode: (verificationId, code) =>
       handleAuth(() => authService.verifyPhoneCode(verificationId, code)),
-    signOut: () => handleAuth(() => authService.signOut()),
+    signOut: async () => {
+      if (devPersona) { setDevSession(null); setDevPersona(null); return; }
+      await handleAuth(() => authService.signOut());
+    },
+    devPersonas,
+    signInAsDev: async (key) => {
+      const persona = devPersonas.find((p) => p.key === key);
+      if (!persona) throw new Error('Dev sign-in is not available here.');
+      setError(null);
+      setDevSession(persona);
+      setDevPersona(persona);
+    },
     refreshUser,
     hasRole: (role) => checkRole(user, role),
     hasPermission: (permission) => checkPermission(user, permission, superRoles),

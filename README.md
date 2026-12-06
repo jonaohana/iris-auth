@@ -62,6 +62,19 @@ Hook to access authentication state and methods.
 const { user, loading, signInWithGoogle, signOut } = useAuth();
 ```
 
+## Dev sign-in (local development only)
+
+Typing a real password to test a signed-in flow is slow for people and impossible for test runs and AI agents. Pass `devLogin` in the provider config and the login screen offers made-up accounts instead:
+
+```tsx
+<AuthProvider auth={auth} config={{ emailPasswordEnabled: true, devLogin: { enabled: __DEV__ } }}>
+```
+
+- It only takes effect in a development build, and on web only when the page is served from this machine or the local network (`src/dev/devLogin.ts`). Anywhere else the option is ignored and nothing is rendered.
+- Default accounts: Dev Trainer, Dev Rival (the other side of a trade or match) and Dev Admin. Override with `devLogin.personas`.
+- A dev session never touches Firebase. `useAuth().user` is the dev account; `getDevIdToken()` returns its token for your API client (`getDevIdToken() ?? await auth.currentUser?.getIdToken()`).
+- The token is unsigned (`alg: none`). An API that verifies Firebase tokens rejects it; only an API running in its own local dev-trust mode should read it. Do not accept it anywhere deployed.
+
 ## Native (iOS / Android) social sign-in
 
 On web the social buttons use Firebase popups. On native they go through

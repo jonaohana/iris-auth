@@ -80,6 +80,12 @@ export interface AuthConfig {
    * permission to be explicit.
    */
   superRoles?: Role[];
+  /**
+   * Dev sign-in: lets a developer pick a made-up account on the login screen
+   * instead of typing a real password. Only takes effect in a development
+   * build on a local address (see src/dev/devLogin.ts); ignored otherwise.
+   */
+  devLogin?: import('../dev/devLogin').DevLoginConfig;
 }
 
 export interface AuthContextValue {
@@ -117,6 +123,10 @@ export interface AuthContextValue {
   hasAppRole: (app: string, min?: AppRole) => boolean;
   /** True for a super admin, or when the user holds `min` (default `staff`) or higher on that store / team. */
   hasTenantRole: (app: string, id: string, min?: TenantRole) => boolean;
+  /** Accounts offered by dev sign-in. Empty unless `config.devLogin` is on in a local development build. */
+  devPersonas: import('../dev/devLogin').DevPersona[];
+  /** Sign in as one of `devPersonas` (no Firebase, no password). Throws when dev sign-in is off. */
+  signInAsDev: (key: string) => Promise<void>;
 }
 
 export type AuthProviderId = 'google' | 'apple' | 'facebook' | 'email' | 'phone';
@@ -236,6 +246,8 @@ export interface LoginScreenProps {
    * Web only: size the screen to exactly the visible viewport (100dvh) minus the
    * host's fixed chrome, and never scroll. `top` / `bottom` = px covered by a
    * fixed header / bottom nav. Use with `compactCard` on phones.
+   * With `vanta` (a full-window background) the same numbers keep the card clear
+   * of that chrome instead: it centres in the space between and scrolls when taller.
    */
   fitViewport?: { top?: number; bottom?: number };
   /**

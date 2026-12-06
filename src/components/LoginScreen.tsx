@@ -8,6 +8,7 @@ import {
   KeyboardAvoidingView,
   Pressable,
   ActivityIndicator,
+  useWindowDimensions,
 } from 'react-native';
 import { useAuth } from '../hooks';
 import { AuthButton } from './AuthButton';
@@ -35,7 +36,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
   textBackdropColor,
   textShadowColor,
 }) => {
-  const { signInWithGoogle, signInWithApple, signInWithFacebook, signInWithEmail, signUpWithEmail, error, loading, user, signOut } =
+  const { signInWithGoogle, signInWithApple, signInWithFacebook, signInWithEmail, signUpWithEmail, error, loading, user, signOut, devPersonas, signInAsDev } =
     useAuth();
 
   const [email, setEmail] = useState('');
@@ -46,6 +47,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
   // social buttons + that button fit without scrolling; tap it to expand.
   const [showEmailForm, setShowEmailForm] = useState(false);
   const [localLoading, setLocalLoading] = useState(false);
+  const { width: windowWidth } = useWindowDimensions();
 
   const handleEmailAuth = async () => {
     if (!email || !password) {
@@ -140,6 +142,8 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
   const appleGlyph = Platform.OS === 'ios'
     || (isWeb && typeof navigator !== 'undefined' && /Mac|iPhone|iPad|iPod/.test(navigator.userAgent || ''));
 
+  // Phone-width web: a little less padding inside the card so the content keeps its room.
+  const narrow = isWeb && windowWidth < 480 && !compact;
   const Container = Platform.OS === 'web' ? View : KeyboardAvoidingView;
   const containerProps = Platform.OS === 'web' ? {} : { behavior: 'padding' as const };
 
@@ -150,6 +154,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
         styles.contentCard,
         { backgroundColor: cardColor ?? `rgba(255,255,255,${modalOpacity})` } as any,
         compact && styles.contentCardWebCompact,
+        narrow && styles.contentNarrow,
       ] : null,
       background && Platform.OS !== 'web' ? [
         styles.contentCardNative,
@@ -218,6 +223,27 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
               <View style={styles.dividerLine} />
             </View>
           </>
+        )}
+
+        {/* Dev sign-in: only rendered in a local development build that opted in. */}
+        {devPersonas.length > 0 && !showEmailForm && (
+          <View style={styles.devBox}>
+            <Text style={styles.devTitle}>LOCAL DEV — SIGN IN AS</Text>
+            <View style={styles.devRow}>
+              {devPersonas.map((p) => (
+                <Pressable
+                  key={p.key}
+                  onPress={() => signInAsDev(p.key).then(() => onLoginSuccess?.()).catch(() => { /* shown via context error */ })}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Sign in as ${p.name}`}
+                  style={({ pressed }) => [styles.devBtn, pressed && { opacity: 0.7 }]}
+                >
+                  <Text style={styles.devBtnText}>{p.name}</Text>
+                </Pressable>
+              ))}
+            </View>
+            <Text style={styles.devNote}>No password. Works only against a local API.</Text>
+          </View>
         )}
 
         {!showEmailForm ? (
@@ -316,6 +342,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
         styles.contentCard,
         { backgroundColor: cardColor ?? `rgba(255,255,255,${modalOpacity})` } as any
       ] : null,
+      narrow && styles.contentNarrow,
       background && Platform.OS !== 'web' ? [
         styles.contentCardNative,
         { backgroundColor: cardColor ?? `rgba(255,255,255,${modalOpacity})` },
@@ -371,7 +398,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
   }
 
   if (vanta && Platform.OS === 'web') {
-    return <VantaBackground vanta={vanta} backgroundImage={backgroundImage}>{screenContent}</VantaBackground>;
+    return <VantaBackground vanta={vanta} backgroundImage={backgroundImage} inset={fitViewport}>{screenContent}</VantaBackground>;
   }
 
   const containerStyle = backgroundImage && Platform.OS === 'web'
@@ -386,6 +413,12 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
 };
 
 const styles = StyleSheet.create({
+  devBox: { borderWidth: 1, borderStyle: 'dashed', borderColor: '#f59e0b', backgroundColor: 'rgba(245,158,11,0.10)', borderRadius: 12, padding: 12, marginBottom: 12, gap: 8 },
+  devTitle: { fontSize: 11, fontWeight: '800', letterSpacing: 1, color: '#b45309' },
+  devRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  devBtn: { minHeight: 40, paddingHorizontal: 14, borderRadius: 10, backgroundColor: '#f59e0b', alignItems: 'center', justifyContent: 'center' },
+  devBtnText: { fontSize: 14, fontWeight: '800', color: '#1f1300' },
+  devNote: { fontSize: 12, fontWeight: '600', color: '#92400e' },
   container: {
     flex: 1,
     backgroundColor: theme.colors.background,
@@ -395,6 +428,9 @@ const styles = StyleSheet.create({
         display: 'flex',
         justifyContent: 'center',
         alignItems: 'center',
+        // Gutter so the card never touches the screen edge on phones.
+        paddingHorizontal: 16,
+        paddingVertical: 24,
       } as any,
     }),
   },
@@ -412,6 +448,7 @@ const styles = StyleSheet.create({
       },
     }),
   },
+  contentNarrow: { padding: 24 },
   contentCard: {
     ...Platform.select({
       web: {

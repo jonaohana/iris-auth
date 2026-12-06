@@ -36,7 +36,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.VantaBackground = void 0;
 const react_1 = __importStar(require("react"));
 const react_native_1 = require("react-native");
-const VantaBackground = ({ vanta, children, backgroundImage }) => {
+const VantaBackground = ({ vanta, children, backgroundImage, inset }) => {
     const containerRef = (0, react_1.useRef)(null);
     const effectRef = (0, react_1.useRef)(null);
     const initRef = (0, react_1.useRef)(false);
@@ -118,7 +118,8 @@ const VantaBackground = ({ vanta, children, backgroundImage }) => {
         ? [styles.container, { backgroundImage: `url(${backgroundImage})`, backgroundSize: 'cover', backgroundPosition: 'center' }]
         : styles.container;
     return (react_1.default.createElement(react_native_1.View, { ref: containerRef, style: containerStyle },
-        react_1.default.createElement(react_native_1.View, { style: styles.overlay }, children)));
+        react_1.default.createElement(react_native_1.View, { style: [styles.overlay, inset && react_native_1.Platform.OS === 'web' ? { paddingTop: 24 + (inset.top ?? 0), paddingBottom: 24 + (inset.bottom ?? 0) } : null] },
+            react_1.default.createElement(react_native_1.View, { style: styles.centered }, children))));
 };
 exports.VantaBackground = VantaBackground;
 const styles = react_native_1.StyleSheet.create({
@@ -148,8 +149,21 @@ const styles = react_native_1.StyleSheet.create({
             web: {
                 position: 'relative',
                 zIndex: 1,
+                // A gutter so the card never touches the screen edge on phones, and scroll (not clip) when the
+                // card is taller than the viewport (sign-up form on a short phone / landscape).
+                paddingHorizontal: 16,
+                paddingVertical: 24,
+                overflowY: 'auto',
+                justifyContent: 'flex-start',
             },
             default: {},
         }),
+    },
+    // Centres the card vertically while it fits; once it is taller, `margin: auto` collapses to 0 and the
+    // overlay scrolls from the top (plain `justifyContent: center` would cut off the card's top).
+    centered: {
+        width: '100%',
+        alignItems: 'center',
+        ...react_native_1.Platform.select({ web: { marginTop: 'auto', marginBottom: 'auto', flexShrink: 0 }, default: { flex: 1, justifyContent: 'center' } }),
     },
 });

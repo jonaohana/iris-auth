@@ -13,5 +13,7 @@ export type { RoleGateProps } from './components/RoleGate';
 export { useHasRole, useHasPermission, useRole, usePermissions, useIsSuperAdmin, useHasAppRole, useHasTenantRole } from './hooks/useRoles';
 export { checkRole, checkPermission, extractRoleInfo, DEFAULT_SUPER_ROLES } from './contexts/roleHelpers';
 export * from './access';
+export { getDevIdToken, isLocalDevHost, devLoginAllowed, makeDevIdToken, DEFAULT_DEV_PERSONAS } from './dev/devLogin';
+export type { DevPersona, DevLoginConfig } from './dev/devLogin';
 export * from './types';
 //# sourceMappingURL=index.d.ts.map

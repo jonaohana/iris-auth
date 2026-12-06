@@ -19,6 +19,10 @@ export { checkRole, checkPermission, extractRoleInfo, DEFAULT_SUPER_ROLES } from
 // Access tiers: super admin / per-app admin / per-store roles (pure; also importable as '@iris/auth/access')
 export * from './access';
 
+// Dev sign-in (local development only; see src/dev/devLogin.ts)
+export { getDevIdToken, isLocalDevHost, devLoginAllowed, makeDevIdToken, DEFAULT_DEV_PERSONAS } from './dev/devLogin';
+export type { DevPersona, DevLoginConfig } from './dev/devLogin';
+
 // Re-export all types from types file
 export * from './types';
 

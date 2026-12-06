@@ -39,6 +39,7 @@ const auth_1 = require("firebase/auth");
 const authService_native_1 = require("../services/authService.native");
 const roleHelpers_1 = require("./roleHelpers");
 const claims_1 = require("../access/claims");
+const devLogin_1 = require("../dev/devLogin");
 /**
  * Build an AuthUser from a Firebase user, reading role/permissions from its ID
  * token custom claims. `forceRefresh` re-fetches the token from the server so
@@ -80,7 +81,16 @@ const AuthProvider = ({ auth: authProp, config, children }) => {
         const { auth: defaultAuth } = require('../config/firebase.native');
         return defaultAuth;
     });
-    const [user, setUser] = (0, react_1.useState)(null);
+    // Dev sign-in (off unless the app opts in, in a development build on a local address).
+    const [devPersonas] = (0, react_1.useState)(() => (0, devLogin_1.resolveDevPersonas)(config.devLogin, {
+        isDevBuild: typeof __DEV__ !== 'undefined' && __DEV__,
+        isWeb: false,
+        host: null,
+    }));
+    const [devPersona, setDevPersona] = (0, react_1.useState)(() => (devPersonas.length ? (0, devLogin_1.restoreDevSession)(devPersonas) : null));
+    const [firebaseUser, setUser] = (0, react_1.useState)(null);
+    // A dev session stands in for the Firebase user everywhere the app reads `user`.
+    const user = devPersona ? (0, devLogin_1.devAuthUser)(devPersona) : firebaseUser;
     const [loading, setLoading] = (0, react_1.useState)(true);
     const [error, setError] = (0, react_1.useState)(null);
     const [authService] = (0, react_1.useState)(() => new authService_native_1.AuthService(auth, config));
@@ -153,7 +163,7 @@ const AuthProvider = ({ auth: authProp, config, children }) => {
     };
     const value = {
         user,
-        loading,
+        loading: devPersona ? false : loading,
         error,
         signInWithGoogle: () => handleAuth(() => authService.signInWithGoogle()),
         signInWithApple: () => handleAuth(() => authService.signInWithApple()),
@@ -168,7 +178,23 @@ const AuthProvider = ({ auth: authProp, config, children }) => {
         verifyPhoneCode: async () => {
             throw new Error('Phone verification is not supported on native in @iris/auth.');
         },
-        signOut: () => handleAuth(() => authService.signOut()),
+        signOut: async () => {
+            if (devPersona) {
+                (0, devLogin_1.setDevSession)(null);
+                setDevPersona(null);
+                return;
+            }
+            await handleAuth(() => authService.signOut());
+        },
+        devPersonas,
+        signInAsDev: async (key) => {
+            const persona = devPersonas.find((p) => p.key === key);
+            if (!persona)
+                throw new Error('Dev sign-in is not available here.');
+            setError(null);
+            (0, devLogin_1.setDevSession)(persona);
+            setDevPersona(persona);
+        },
         refreshUser,
         hasRole: (role) => (0, roleHelpers_1.checkRole)(user, role),
         hasPermission: (permission) => (0, roleHelpers_1.checkPermission)(user, permission, superRoles),

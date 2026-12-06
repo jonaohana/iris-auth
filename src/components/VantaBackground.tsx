@@ -6,9 +6,11 @@ interface Props {
   vanta: VantaConfig;
   children: React.ReactNode;
   backgroundImage?: string;
+  /** Px covered by the host's fixed header / bottom nav: the card stays clear of them. */
+  inset?: { top?: number; bottom?: number };
 }
 
-export const VantaBackground: React.FC<Props> = ({ vanta, children, backgroundImage }) => {
+export const VantaBackground: React.FC<Props> = ({ vanta, children, backgroundImage, inset }) => {
   const containerRef = useRef<any>(null);
   const effectRef = useRef<any>(null);
   const initRef = useRef<boolean>(false);
@@ -96,8 +98,8 @@ export const VantaBackground: React.FC<Props> = ({ vanta, children, backgroundIm
 
   return (
     <View ref={containerRef} style={containerStyle as any}>
-      <View style={styles.overlay as any}>
-        {children}
+      <View style={[styles.overlay, inset && Platform.OS === 'web' ? { paddingTop: 24 + (inset.top ?? 0), paddingBottom: 24 + (inset.bottom ?? 0) } : null] as any}>
+        <View style={styles.centered as any}>{children}</View>
       </View>
     </View>
   );
@@ -130,8 +132,21 @@ const styles = StyleSheet.create({
       web: {
         position: 'relative',
         zIndex: 1,
+        // A gutter so the card never touches the screen edge on phones, and scroll (not clip) when the
+        // card is taller than the viewport (sign-up form on a short phone / landscape).
+        paddingHorizontal: 16,
+        paddingVertical: 24,
+        overflowY: 'auto',
+        justifyContent: 'flex-start',
       } as any,
       default: {},
     }),
+  },
+  // Centres the card vertically while it fits; once it is taller, `margin: auto` collapses to 0 and the
+  // overlay scrolls from the top (plain `justifyContent: center` would cut off the card's top).
+  centered: {
+    width: '100%',
+    alignItems: 'center',
+    ...Platform.select({ web: { marginTop: 'auto', marginBottom: 'auto', flexShrink: 0 } as any, default: { flex: 1, justifyContent: 'center' } }),
   },
 });

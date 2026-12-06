@@ -41,8 +41,8 @@ const AuthButton_1 = require("./AuthButton");
 const PhoneLoginInput_1 = require("./PhoneLoginInput");
 const VantaBackground_1 = require("./VantaBackground");
 const theme_1 = require("../theme");
-const LoginScreen = ({ onLoginSuccess, showSignUp = true, vanta, backgroundImage, modalOpacity = 0.93, headerTextColor, footerTextColor, appName = 'the Hub', background, aboveCard, fillAboveCard, bottomInset, cardColor, textBackdropColor, textShadowColor, }) => {
-    const { signInWithGoogle, signInWithApple, signInWithFacebook, signInWithEmail, signUpWithEmail, error, loading, user, signOut } = (0, hooks_1.useAuth)();
+const LoginScreen = ({ onLoginSuccess, showSignUp = true, vanta, backgroundImage, modalOpacity = 0.93, headerTextColor, footerTextColor, appName = 'the Hub', background, aboveCard, fillAboveCard, bottomInset, fitViewport, compactCard, cardColor, textBackdropColor, textShadowColor, }) => {
+    const { signInWithGoogle, signInWithApple, signInWithFacebook, signInWithEmail, signUpWithEmail, error, loading, user, signOut, devPersonas, signInAsDev } = (0, hooks_1.useAuth)();
     const [email, setEmail] = (0, react_1.useState)('');
     const [password, setPassword] = (0, react_1.useState)('');
     const [isSignUp, setIsSignUp] = (0, react_1.useState)(false);
@@ -51,6 +51,7 @@ const LoginScreen = ({ onLoginSuccess, showSignUp = true, vanta, backgroundImage
     // social buttons + that button fit without scrolling; tap it to expand.
     const [showEmailForm, setShowEmailForm] = (0, react_1.useState)(false);
     const [localLoading, setLocalLoading] = (0, react_1.useState)(false);
+    const { width: windowWidth } = (0, react_native_1.useWindowDimensions)();
     const handleEmailAuth = async () => {
         if (!email || !password) {
             return;
@@ -134,14 +135,29 @@ const LoginScreen = ({ onLoginSuccess, showSignUp = true, vanta, backgroundImage
             : { textShadowColor, textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 6 }
         : null;
     // Native + fillAboveCard: the hero takes every pixel above the card and the card goes compact.
-    const compact = react_native_1.Platform.OS !== 'web' && !!fillAboveCard;
+    const isWeb = react_native_1.Platform.OS === 'web';
+    const compact = (!isWeb && !!fillAboveCard) || (isWeb && !!compactCard);
+    // Web: exactly the visible viewport minus the host's fixed chrome — no page scroll.
+    // (No `flex: 0` here: react-native-web turns it into flex-basis 0%, which beats
+    // `height` in the host's flex column and collapses the screen to nothing.)
+    const fitH = isWeb && fitViewport ? `calc(100dvh - ${(fitViewport.top ?? 0) + (fitViewport.bottom ?? 0)}px)` : null;
+    const fit = fitH
+        ? { minHeight: fitH, height: fitH, maxHeight: fitH, flexBasis: fitH, flexGrow: 0, flexShrink: 0, overflow: 'hidden', paddingVertical: 8 }
+        : null;
+    // Apple glyph exists only in Apple fonts; elsewhere an icon-only button shows a word instead.
+    const appleGlyph = react_native_1.Platform.OS === 'ios'
+        || (isWeb && typeof navigator !== 'undefined' && /Mac|iPhone|iPad|iPod/.test(navigator.userAgent || ''));
+    // Phone-width web: a little less padding inside the card so the content keeps its room.
+    const narrow = isWeb && windowWidth < 480 && !compact;
     const Container = react_native_1.Platform.OS === 'web' ? react_native_1.View : react_native_1.KeyboardAvoidingView;
     const containerProps = react_native_1.Platform.OS === 'web' ? {} : { behavior: 'padding' };
     const formContent = (react_1.default.createElement(react_native_1.View, { style: [
             styles.content,
             (vanta || background) && react_native_1.Platform.OS === 'web' ? [
                 styles.contentCard,
-                { backgroundColor: cardColor ?? `rgba(255,255,255,${modalOpacity})` }
+                { backgroundColor: cardColor ?? `rgba(255,255,255,${modalOpacity})` },
+                compact && styles.contentCardWebCompact,
+                narrow && styles.contentNarrow,
             ] : null,
             background && react_native_1.Platform.OS !== 'web' ? [
                 styles.contentCardNative,
@@ -163,21 +179,26 @@ const LoginScreen = ({ onLoginSuccess, showSignUp = true, vanta, backgroundImage
                 react_1.default.createElement(AuthButton_1.AuthButton, { provider: "facebook", compact: compact, iconOnly: compact, title: "Continue with Facebook", onPress: handleFacebookSignIn, loading: localLoading && !email, disabled: localLoading, icon: react_1.default.createElement(react_native_1.Text, { style: styles.facebookIcon }, "f") }),
                 react_native_1.Platform.OS !== 'android' && (react_1.default.createElement(AuthButton_1.AuthButton, { provider: "apple", compact: compact, iconOnly: compact, title: "Continue with Apple", onPress: handleAppleSignIn, loading: localLoading && !email, disabled: localLoading, 
                     // U+F8FF is the Apple logo on Apple platforms (tofu elsewhere).
-                    icon: react_1.default.createElement(react_native_1.Text, { style: styles.appleIcon }, react_native_1.Platform.OS === 'ios' ? '\uF8FF' : '') }))),
+                    icon: react_1.default.createElement(react_native_1.Text, { style: [styles.appleIcon, compact && !appleGlyph && { fontSize: 14, fontWeight: '600' }] }, appleGlyph ? '\uF8FF' : compact ? 'Apple' : '') }))),
             react_1.default.createElement(react_native_1.View, { style: [styles.divider, compact && styles.dividerCompact] },
                 react_1.default.createElement(react_native_1.View, { style: styles.dividerLine }),
                 react_1.default.createElement(react_native_1.Text, { style: [styles.dividerText, textBox, textGlow] }, "or"),
                 react_1.default.createElement(react_native_1.View, { style: styles.dividerLine })))),
+        devPersonas.length > 0 && !showEmailForm && (react_1.default.createElement(react_native_1.View, { style: styles.devBox },
+            react_1.default.createElement(react_native_1.Text, { style: styles.devTitle }, "LOCAL DEV \u2014 SIGN IN AS"),
+            react_1.default.createElement(react_native_1.View, { style: styles.devRow }, devPersonas.map((p) => (react_1.default.createElement(react_native_1.Pressable, { key: p.key, onPress: () => signInAsDev(p.key).then(() => onLoginSuccess?.()).catch(() => { }), accessibilityRole: "button", accessibilityLabel: `Sign in as ${p.name}`, style: ({ pressed }) => [styles.devBtn, pressed && { opacity: 0.7 }] },
+                react_1.default.createElement(react_native_1.Text, { style: styles.devBtnText }, p.name))))),
+            react_1.default.createElement(react_native_1.Text, { style: styles.devNote }, "No password. Works only against a local API."))),
         !showEmailForm ? (react_1.default.createElement(AuthButton_1.AuthButton, { provider: "email", compact: compact, title: "Log in with email / password", onPress: () => setShowEmailForm(true), disabled: localLoading, icon: react_1.default.createElement(react_native_1.Text, { style: styles.emailIcon }, "\u2709") })) : (react_1.default.createElement(react_native_1.View, { style: [styles.emailForm, compact && { marginBottom: 0 }] },
             usePhoneAuth ? (react_1.default.createElement(PhoneLoginInput_1.PhoneLoginInput, { onSuccess: onLoginSuccess })) : (react_1.default.createElement(react_1.default.Fragment, null,
                 react_1.default.createElement(react_native_1.TextInput, { style: [styles.input, compact && styles.inputCompact], placeholder: "Email", placeholderTextColor: theme_1.theme.colors.textSecondary, value: email, onChangeText: setEmail, keyboardType: "email-address", autoCapitalize: "none", autoComplete: "email", editable: !localLoading }),
                 react_1.default.createElement(react_native_1.TextInput, { style: [styles.input, compact && styles.inputCompact], placeholder: "Password", placeholderTextColor: theme_1.theme.colors.textSecondary, value: password, onChangeText: setPassword, secureTextEntry: true, autoCapitalize: "none", autoComplete: "password", editable: !localLoading }),
                 react_1.default.createElement(AuthButton_1.AuthButton, { provider: "email", compact: compact, title: isSignUp ? 'Sign Up' : 'Sign In', onPress: handleEmailAuth, loading: localLoading && !!email, disabled: !email || !password || localLoading }),
-                showSignUp && (react_1.default.createElement(react_native_1.Pressable, { onPress: () => setIsSignUp(!isSignUp), disabled: localLoading, style: styles.toggleButton },
+                showSignUp && (react_1.default.createElement(react_native_1.Pressable, { onPress: () => setIsSignUp(!isSignUp), disabled: localLoading, style: [styles.toggleButton, compact && styles.toggleButtonCompact] },
                     react_1.default.createElement(react_native_1.Text, { style: [styles.toggleText, footerTextColor && { color: footerTextColor }, textBox, textGlow] }, isSignUp ? 'Already have an account? Sign In' : "Don't have an account? Sign Up"))))),
-            react_1.default.createElement(react_native_1.Pressable, { onPress: () => setUsePhoneAuth(!usePhoneAuth), disabled: localLoading, style: styles.toggleButton },
+            react_1.default.createElement(react_native_1.Pressable, { onPress: () => setUsePhoneAuth(!usePhoneAuth), disabled: localLoading, style: [styles.toggleButton, compact && styles.toggleButtonCompact] },
                 react_1.default.createElement(react_native_1.Text, { style: [styles.toggleText, footerTextColor && { color: footerTextColor }, textBox, textGlow] }, usePhoneAuth ? 'Use email instead' : 'Use phone number instead')),
-            react_1.default.createElement(react_native_1.Pressable, { onPress: () => { setShowEmailForm(false); setUsePhoneAuth(false); }, disabled: localLoading, style: styles.toggleButton },
+            react_1.default.createElement(react_native_1.Pressable, { onPress: () => { setShowEmailForm(false); setUsePhoneAuth(false); }, disabled: localLoading, style: [styles.toggleButton, compact && styles.toggleButtonCompact] },
                 react_1.default.createElement(react_native_1.Text, { style: [styles.toggleText, footerTextColor && { color: footerTextColor }, textBox, textGlow] }, "Back to all sign-in options"))))));
     const signedInLabel = user?.displayName || user?.email || user?.phoneNumber || 'your account';
     // Logged-in state — shown when returning to /login while already authenticated.
@@ -187,6 +208,7 @@ const LoginScreen = ({ onLoginSuccess, showSignUp = true, vanta, backgroundImage
                 styles.contentCard,
                 { backgroundColor: cardColor ?? `rgba(255,255,255,${modalOpacity})` }
             ] : null,
+            narrow && styles.contentNarrow,
             background && react_native_1.Platform.OS !== 'web' ? [
                 styles.contentCardNative,
                 { backgroundColor: cardColor ?? `rgba(255,255,255,${modalOpacity})` },
@@ -204,18 +226,18 @@ const LoginScreen = ({ onLoginSuccess, showSignUp = true, vanta, backgroundImage
         error && (react_1.default.createElement(react_native_1.View, { style: styles.errorContainer },
             react_1.default.createElement(react_native_1.Text, { style: styles.errorText }, error))),
         react_1.default.createElement(AuthButton_1.AuthButton, { provider: "email", title: "Log Out", onPress: handleSignOut, loading: localLoading, disabled: localLoading }),
-        react_1.default.createElement(react_native_1.Pressable, { onPress: handleSignOut, disabled: localLoading, style: styles.toggleButton },
+        react_1.default.createElement(react_native_1.Pressable, { onPress: handleSignOut, disabled: localLoading, style: [styles.toggleButton, compact && styles.toggleButtonCompact] },
             react_1.default.createElement(react_native_1.Text, { style: [styles.toggleText, footerTextColor && { color: footerTextColor }, textBox, textGlow] }, "Not you? Log out to switch accounts"))));
     const screenContent = user ? loggedInContent : formContent;
     if (background) {
-        return (react_1.default.createElement(Container, { style: [styles.container, styles.containerCustomBg], ...containerProps },
+        return (react_1.default.createElement(Container, { style: [styles.container, styles.containerCustomBg, fit], ...containerProps },
             background,
             aboveCard,
-            compact && !user ? react_1.default.createElement(react_native_1.View, { style: styles.fillSlot }, fillAboveCard) : null,
+            compact && !user && fillAboveCard ? react_1.default.createElement(react_native_1.View, { style: styles.fillSlot }, fillAboveCard) : null,
             screenContent));
     }
     if (vanta && react_native_1.Platform.OS === 'web') {
-        return react_1.default.createElement(VantaBackground_1.VantaBackground, { vanta: vanta, backgroundImage: backgroundImage }, screenContent);
+        return react_1.default.createElement(VantaBackground_1.VantaBackground, { vanta: vanta, backgroundImage: backgroundImage, inset: fitViewport }, screenContent);
     }
     const containerStyle = backgroundImage && react_native_1.Platform.OS === 'web'
         ? [styles.container, { backgroundImage: `url(${backgroundImage})`, backgroundSize: 'cover', backgroundPosition: 'center' }]
@@ -224,6 +246,12 @@ const LoginScreen = ({ onLoginSuccess, showSignUp = true, vanta, backgroundImage
 };
 exports.LoginScreen = LoginScreen;
 const styles = react_native_1.StyleSheet.create({
+    devBox: { borderWidth: 1, borderStyle: 'dashed', borderColor: '#f59e0b', backgroundColor: 'rgba(245,158,11,0.10)', borderRadius: 12, padding: 12, marginBottom: 12, gap: 8 },
+    devTitle: { fontSize: 11, fontWeight: '800', letterSpacing: 1, color: '#b45309' },
+    devRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+    devBtn: { minHeight: 40, paddingHorizontal: 14, borderRadius: 10, backgroundColor: '#f59e0b', alignItems: 'center', justifyContent: 'center' },
+    devBtnText: { fontSize: 14, fontWeight: '800', color: '#1f1300' },
+    devNote: { fontSize: 12, fontWeight: '600', color: '#92400e' },
     container: {
         flex: 1,
         backgroundColor: theme_1.theme.colors.background,
@@ -233,6 +261,9 @@ const styles = react_native_1.StyleSheet.create({
                 display: 'flex',
                 justifyContent: 'center',
                 alignItems: 'center',
+                // Gutter so the card never touches the screen edge on phones.
+                paddingHorizontal: 16,
+                paddingVertical: 24,
             },
         }),
     },
@@ -250,6 +281,7 @@ const styles = react_native_1.StyleSheet.create({
             },
         }),
     },
+    contentNarrow: { padding: 24 },
     contentCard: {
         ...react_native_1.Platform.select({
             web: {
@@ -272,6 +304,10 @@ const styles = react_native_1.StyleSheet.create({
         paddingVertical: theme_1.theme.spacing.xl,
         borderRadius: 20,
     },
+    contentCardWebCompact: {
+        ...react_native_1.Platform.select({ web: { padding: 18, paddingTop: 16, paddingBottom: 14, flexShrink: 0 } }),
+    },
+    toggleButtonCompact: { marginTop: 10 },
     contentCardCompact: {
         marginHorizontal: 14,
         marginBottom: 20,
@@ -348,7 +384,8 @@ const styles = react_native_1.StyleSheet.create({
     facebookIcon: {
         fontSize: 20,
         fontWeight: '700',
-        color: '#1877F2',
+        // white on the blue Facebook button (blue-on-blue was invisible)
+        color: '#ffffff',
     },
     emailIcon: {
         fontSize: 18,
