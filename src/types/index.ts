@@ -262,4 +262,6 @@ export interface LoginScreenProps {
   textBackdropColor?: string;
   /** Soft dark text-shadow color (e.g. 'rgba(0,0,0,0.65)') on title, divider text and links — a lighter alternative to textBackdropColor. */
   textShadowColor?: string;
+  /** The app's own colours for buttons, inputs and text (components/loginLook.ts). Unset = the default look. */
+  look?: import('../components/loginLook').LoginLook;
 }

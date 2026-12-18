@@ -8,6 +8,7 @@ import {
   Platform,
 } from 'react-native';
 import { theme } from '../theme';
+import { lookButton, useLoginLook } from './loginLook';
 
 interface AuthButtonProps {
   onPress: () => void;
@@ -32,6 +33,7 @@ export const AuthButton: React.FC<AuthButtonProps> = ({
   compact = false,
   iconOnly = false,
 }) => {
+  const look = lookButton(useLoginLook(), provider);
   const buttonStyle = [
     styles.button,
     compact && styles.buttonCompact,
@@ -41,6 +43,7 @@ export const AuthButton: React.FC<AuthButtonProps> = ({
     provider === 'facebook' && styles.facebookButton,
     provider === 'email' && styles.emailButton,
     provider === 'phone' && styles.phoneButton,
+    ...look.button,
     disabled && styles.buttonDisabled,
   ];
 
@@ -51,6 +54,7 @@ export const AuthButton: React.FC<AuthButtonProps> = ({
     provider === 'facebook' && styles.facebookText,
     provider === 'email' && styles.emailText,
     provider === 'phone' && styles.phoneText,
+    ...look.text,
   ];
 
   return (
@@ -67,8 +71,14 @@ export const AuthButton: React.FC<AuthButtonProps> = ({
           color={provider === 'google' ? theme.colors.text : theme.colors.textLight}
         />
       ) : (
-        <View style={styles.buttonContent}>
-          {icon && <View style={iconOnly ? undefined : styles.iconContainer}>{icon}</View>}
+        <View style={[styles.buttonContent, look.lineUp && styles.buttonContentFull]}>
+          {icon && (
+            <View style={[styles.iconBox, !iconOnly && (look.lineUp ? styles.iconColumn : styles.iconContainer)]}>
+              {React.isValidElement<{ style?: unknown }>(icon)
+                ? React.cloneElement(icon, { style: [icon.props.style, styles.iconGlyph, look.icon ? { color: look.icon } : null] })
+                : icon}
+            </View>
+          )}
           {!iconOnly && <Text style={textStyle}>{title}</Text>}
         </View>
       )}
@@ -104,8 +114,32 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  buttonContentFull: {
+    alignSelf: 'stretch',
+    paddingHorizontal: 48,
+  },
   iconContainer: {
     marginRight: theme.spacing.sm,
+  },
+  // Every mark sits in the same square, centred on the button's text line, whatever its glyph's own metrics.
+  iconBox: {
+    width: 22,
+    height: 22,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  iconGlyph: {
+    lineHeight: 22,
+    textAlign: 'center',
+    includeFontPadding: false,
+    textAlignVertical: 'center',
+  } as any,
+  // With a look: the marks line up in one column at the button's left edge; the titles stay centred.
+  iconColumn: {
+    position: 'absolute',
+    left: 18,
+    top: '50%',
+    marginTop: -11,
   },
   googleButton: {
     backgroundColor: theme.colors.background,

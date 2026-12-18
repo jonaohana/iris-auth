@@ -16,6 +16,7 @@ import { PhoneLoginInput } from './PhoneLoginInput';
 import { VantaBackground } from './VantaBackground';
 import { theme } from '../theme';
 import { LoginScreenProps } from '../types';
+import { LoginLookContext } from './loginLook';
 
 export const LoginScreen: React.FC<LoginScreenProps> = ({
   onLoginSuccess,
@@ -35,6 +36,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
   cardColor,
   textBackdropColor,
   textShadowColor,
+  look,
 }) => {
   const { signInWithGoogle, signInWithApple, signInWithFacebook, signInWithEmail, signUpWithEmail, error, loading, user, signOut, devPersonas, signInAsDev } =
     useAuth();
@@ -147,6 +149,13 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
   const Container = Platform.OS === 'web' ? View : KeyboardAvoidingView;
   const containerProps = Platform.OS === 'web' ? {} : { behavior: 'padding' as const };
 
+  const inputLook = look ? {
+    ...(look.inputBg ? { backgroundColor: look.inputBg } : {}),
+    ...(look.inputBorder ? { borderColor: look.inputBorder } : {}),
+    ...(look.text ? { color: look.text } : {}),
+    ...(look.radius != null ? { borderRadius: look.radius } : {}),
+  } : null;
+
   const formContent = (
     <View style={[
       styles.content,
@@ -164,8 +173,8 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
       ] : null,
     ]}>
       <View style={[styles.header, compact && styles.headerCompact, textBox && { paddingHorizontal: 12, paddingVertical: 10, borderRadius: 12, backgroundColor: textBackdropColor } as any]}>
-          <Text style={[styles.title, compact && styles.titleCompact, headerTextColor && { color: headerTextColor } as any, textGlow]}>Welcome to {appName}</Text>
-          <Text style={[styles.subtitle, compact && styles.subtitleCompact, headerTextColor && { color: headerTextColor } as any, textGlow]}>Sign in to continue</Text>
+          <Text style={[styles.title, compact && styles.titleCompact, look?.text && { color: look.text }, headerTextColor && { color: headerTextColor } as any, textGlow]}>Welcome to {appName}</Text>
+          <Text style={[styles.subtitle, compact && styles.subtitleCompact, look?.mutedText && { color: look.mutedText }, headerTextColor && { color: headerTextColor } as any, textGlow]}>Sign in to continue</Text>
         </View>
 
         {error && (
@@ -262,9 +271,9 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
             ) : (
               <>
                 <TextInput
-                  style={[styles.input, compact && styles.inputCompact]}
+                  style={[styles.input, compact && styles.inputCompact, inputLook]}
                   placeholder="Email"
-                  placeholderTextColor={theme.colors.textSecondary}
+                  placeholderTextColor={look?.mutedText ?? theme.colors.textSecondary}
                   value={email}
                   onChangeText={setEmail}
                   keyboardType="email-address"
@@ -274,9 +283,9 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                 />
 
                 <TextInput
-                  style={[styles.input, compact && styles.inputCompact]}
+                  style={[styles.input, compact && styles.inputCompact, inputLook]}
                   placeholder="Password"
-                  placeholderTextColor={theme.colors.textSecondary}
+                  placeholderTextColor={look?.mutedText ?? theme.colors.textSecondary}
                   value={password}
                   onChangeText={setPassword}
                   secureTextEntry
@@ -300,7 +309,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                     disabled={localLoading}
                     style={[styles.toggleButton, compact && styles.toggleButtonCompact]}
                   >
-                    <Text style={[styles.toggleText, footerTextColor && { color: footerTextColor } as any, textBox, textGlow]}>
+                    <Text style={[styles.toggleText, look?.mutedText && { color: look.mutedText }, footerTextColor && { color: footerTextColor } as any, textBox, textGlow]}>
                       {isSignUp ? 'Already have an account? Sign In' : "Don't have an account? Sign Up"}
                     </Text>
                   </Pressable>
@@ -313,7 +322,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
               disabled={localLoading}
               style={[styles.toggleButton, compact && styles.toggleButtonCompact]}
             >
-              <Text style={[styles.toggleText, footerTextColor && { color: footerTextColor } as any, textBox, textGlow]}>
+              <Text style={[styles.toggleText, look?.mutedText && { color: look.mutedText }, footerTextColor && { color: footerTextColor } as any, textBox, textGlow]}>
                 {usePhoneAuth ? 'Use email instead' : 'Use phone number instead'}
               </Text>
             </Pressable>
@@ -323,7 +332,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
               disabled={localLoading}
               style={[styles.toggleButton, compact && styles.toggleButtonCompact]}
             >
-              <Text style={[styles.toggleText, footerTextColor && { color: footerTextColor } as any, textBox, textGlow]}>
+              <Text style={[styles.toggleText, look?.mutedText && { color: look.mutedText }, footerTextColor && { color: footerTextColor } as any, textBox, textGlow]}>
                 Back to all sign-in options
               </Text>
             </Pressable>
@@ -377,14 +386,14 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
       />
 
       <Pressable onPress={handleSignOut} disabled={localLoading} style={[styles.toggleButton, compact && styles.toggleButtonCompact]}>
-        <Text style={[styles.toggleText, footerTextColor && { color: footerTextColor } as any, textBox, textGlow]}>
+        <Text style={[styles.toggleText, look?.mutedText && { color: look.mutedText }, footerTextColor && { color: footerTextColor } as any, textBox, textGlow]}>
           Not you? Log out to switch accounts
         </Text>
       </Pressable>
     </View>
   );
 
-  const screenContent = user ? loggedInContent : formContent;
+  const screenContent = <LoginLookContext.Provider value={look ?? null}>{user ? loggedInContent : formContent}</LoginLookContext.Provider>;
 
   if (background) {
     return (

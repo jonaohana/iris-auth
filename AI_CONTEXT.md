@@ -33,3 +33,8 @@ Standalone Firebase authentication module used by `ganjahub`, `forsparta`, and `
 - This is a **shared package** — changes here affect all consuming apps
 - Firebase config lives in `env/` — never commit real credentials
 - Uses a `watch.js` script for local development with file watching
+
+## App colours on LoginScreen (2026-12-17)
+- `look` prop (`src/components/loginLook.ts`, opt-in, first used by Pixitube): accent / accentGradient for primary buttons, `socialStyle: 'outline'`
+  (app surface + border, each brand keeps its coloured mark), text, inputs, radius; with a look the marks sit in one column at the button's left.
+  Without `look` nothing changes for other apps. Every mark now sits in a 22px square centred on the text line (all apps).
