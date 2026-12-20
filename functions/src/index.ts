@@ -74,3 +74,5 @@ export const setRole = onCall(async (req: CallableRequest<SetRoleData>) => {
 export const assignDefaultRole = functionsV1.auth.user().onCreate(async (user) => {
   await getAuth().setCustomUserClaims(user.uid, { [ROLE_CLAIM]: DEFAULT_ROLE });
 });
+
+export { syncAccessClaims } from './accessSync';

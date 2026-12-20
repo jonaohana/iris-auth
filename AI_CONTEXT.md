@@ -38,3 +38,10 @@ Standalone Firebase authentication module used by `ganjahub`, `forsparta`, and `
 - `look` prop (`src/components/loginLook.ts`, opt-in, first used by Pixitube): accent / accentGradient for primary buttons, `socialStyle: 'outline'`
   (app surface + border, each brand keeps its coloured mark), text, inputs, radius; with a look the marks sit in one column at the button's left.
   Without `look` nothing changes for other apps. Every mark now sits in a 22px square centred on the text line (all apps).
+
+## Site password, shared (2026-12-18)
+- The pre-launch / staging password lives here now: `site-access-server/` (server, own package.json, dist committed) and
+  `src/siteAccess/` (`@iris/auth/site-access`: client, gate, default splash, `useSiteAccessForm`). Guide: `SITE_ACCESS.md`.
+  All 8 apps use it (each backend vendors a copy in `backend/vendored/site-access-server`; refresh with
+  `sh site-access-server/scripts/vendor.sh --all`). Settings come from Firestore `siteAccess/<app>__<stage>` (project iris-ef1ed),
+  edited from iris-control → Site access; `SITE_PASSWORD` env is the fallback. Invited emails / app admins can sign in instead.

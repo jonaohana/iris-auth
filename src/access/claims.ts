@@ -2,7 +2,7 @@
 // Access tiers — the shared definition of who may do what, read from Firebase custom claims.
 //
 //   super admin   role: 'superadmin'                          everything, everywhere
-//   app admin     apps:    { ganjahub: 'admin' }               admin of that app only
+//   app roles     apps:    { ganjahub: 'admin' }               viewer < staff < admin, that app only
 //   tenant roles  tenants: { 'ganjahub/<storeId>': 'owner' }  one store / team / org inside an app
 //   everyone else role: 'user' (or none)
 //
@@ -12,7 +12,7 @@
 // ============================================================================
 
 export const SUPER_ADMIN_ROLE = 'superadmin';
-export const APP_ROLES = ['staff', 'admin'] as const;
+export const APP_ROLES = ['viewer', 'staff', 'admin'] as const;
 export const TENANT_ROLES = ['staff', 'manager', 'owner'] as const;
 export type AppRole = (typeof APP_ROLES)[number];
 export type TenantRole = (typeof TENANT_ROLES)[number];

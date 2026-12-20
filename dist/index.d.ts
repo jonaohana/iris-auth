@@ -1,6 +1,8 @@
 export { AuthProvider, useAuth } from './contexts/AuthContext';
 export { LoginScreen } from './components/LoginScreen';
 export { AuthButton } from './components/AuthButton';
+export type { LoginLook } from './components/loginLook';
+export type { EmergencyLoginHandler, EmergencyLoginInput } from './components/EmergencyLogin';
 export { HelloBearButton } from './components/HelloBearButton';
 export { UserBadge } from './components/UserBadge';
 export { MobileUserBadge } from './components/MobileUserBadge';

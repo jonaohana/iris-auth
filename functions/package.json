@@ -1,6 +1,6 @@
 {
   "name": "iris-auth-functions",
-  "description": "Cloud Functions for @iris/auth role management",
+  "description": "Cloud Functions for @iris/auth: role callables and the access/<uid> → claims sync",
   "main": "lib/index.js",
   "engines": {
     "node": "20"
@@ -8,7 +8,8 @@
   "scripts": {
     "build": "tsc",
     "serve": "npm run build && firebase emulators:start --only functions",
-    "deploy": "firebase deploy --only functions"
+    "deploy": "firebase deploy --only functions",
+    "prebuild": "node scripts/copy-shared.js"
   },
   "dependencies": {
     "firebase-admin": "^12.0.0",

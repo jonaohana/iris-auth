@@ -41,7 +41,9 @@ const AuthButton_1 = require("./AuthButton");
 const PhoneLoginInput_1 = require("./PhoneLoginInput");
 const VantaBackground_1 = require("./VantaBackground");
 const theme_1 = require("../theme");
-const LoginScreen = ({ onLoginSuccess, showSignUp = true, vanta, backgroundImage, modalOpacity = 0.93, headerTextColor, footerTextColor, appName = 'the Hub', background, aboveCard, fillAboveCard, bottomInset, fitViewport, compactCard, cardColor, textBackdropColor, textShadowColor, }) => {
+const loginLook_1 = require("./loginLook");
+const EmergencyLogin_1 = require("./EmergencyLogin");
+const LoginScreen = ({ onLoginSuccess, onGoToApp, showSignUp = true, vanta, backgroundImage, modalOpacity = 0.93, headerTextColor, footerTextColor, appName = 'the Hub', background, aboveCard, fillAboveCard, bottomInset, fitViewport, compactCard, cardColor, textBackdropColor, textShadowColor, look, emergencyLogin, }) => {
     const { signInWithGoogle, signInWithApple, signInWithFacebook, signInWithEmail, signUpWithEmail, error, loading, user, signOut, devPersonas, signInAsDev } = (0, hooks_1.useAuth)();
     const [email, setEmail] = (0, react_1.useState)('');
     const [password, setPassword] = (0, react_1.useState)('');
@@ -151,6 +153,12 @@ const LoginScreen = ({ onLoginSuccess, showSignUp = true, vanta, backgroundImage
     const narrow = isWeb && windowWidth < 480 && !compact;
     const Container = react_native_1.Platform.OS === 'web' ? react_native_1.View : react_native_1.KeyboardAvoidingView;
     const containerProps = react_native_1.Platform.OS === 'web' ? {} : { behavior: 'padding' };
+    const inputLook = look ? {
+        ...(look.inputBg ? { backgroundColor: look.inputBg } : {}),
+        ...(look.inputBorder ? { borderColor: look.inputBorder } : {}),
+        ...(look.text ? { color: look.text } : {}),
+        ...(look.radius != null ? { borderRadius: look.radius } : {}),
+    } : null;
     const formContent = (react_1.default.createElement(react_native_1.View, { style: [
             styles.content,
             (vanta || background) && react_native_1.Platform.OS === 'web' ? [
@@ -167,10 +175,10 @@ const LoginScreen = ({ onLoginSuccess, showSignUp = true, vanta, backgroundImage
             ] : null,
         ] },
         react_1.default.createElement(react_native_1.View, { style: [styles.header, compact && styles.headerCompact, textBox && { paddingHorizontal: 12, paddingVertical: 10, borderRadius: 12, backgroundColor: textBackdropColor }] },
-            react_1.default.createElement(react_native_1.Text, { style: [styles.title, compact && styles.titleCompact, headerTextColor && { color: headerTextColor }, textGlow] },
+            react_1.default.createElement(react_native_1.Text, { style: [styles.title, compact && styles.titleCompact, look?.text && { color: look.text }, headerTextColor && { color: headerTextColor }, textGlow] },
                 "Welcome to ",
                 appName),
-            react_1.default.createElement(react_native_1.Text, { style: [styles.subtitle, compact && styles.subtitleCompact, headerTextColor && { color: headerTextColor }, textGlow] }, "Sign in to continue")),
+            react_1.default.createElement(react_native_1.Text, { style: [styles.subtitle, compact && styles.subtitleCompact, look?.mutedText && { color: look.mutedText }, headerTextColor && { color: headerTextColor }, textGlow] }, "Sign in to continue")),
         error && (react_1.default.createElement(react_native_1.View, { style: styles.errorContainer },
             react_1.default.createElement(react_native_1.Text, { style: styles.errorText }, error))),
         !showEmailForm && (react_1.default.createElement(react_1.default.Fragment, null,
@@ -191,15 +199,17 @@ const LoginScreen = ({ onLoginSuccess, showSignUp = true, vanta, backgroundImage
             react_1.default.createElement(react_native_1.Text, { style: styles.devNote }, "No password. Works only against a local API."))),
         !showEmailForm ? (react_1.default.createElement(AuthButton_1.AuthButton, { provider: "email", compact: compact, title: "Log in with email / password", onPress: () => setShowEmailForm(true), disabled: localLoading, icon: react_1.default.createElement(react_native_1.Text, { style: styles.emailIcon }, "\u2709") })) : (react_1.default.createElement(react_native_1.View, { style: [styles.emailForm, compact && { marginBottom: 0 }] },
             usePhoneAuth ? (react_1.default.createElement(PhoneLoginInput_1.PhoneLoginInput, { onSuccess: onLoginSuccess })) : (react_1.default.createElement(react_1.default.Fragment, null,
-                react_1.default.createElement(react_native_1.TextInput, { style: [styles.input, compact && styles.inputCompact], placeholder: "Email", placeholderTextColor: theme_1.theme.colors.textSecondary, value: email, onChangeText: setEmail, keyboardType: "email-address", autoCapitalize: "none", autoComplete: "email", editable: !localLoading }),
-                react_1.default.createElement(react_native_1.TextInput, { style: [styles.input, compact && styles.inputCompact], placeholder: "Password", placeholderTextColor: theme_1.theme.colors.textSecondary, value: password, onChangeText: setPassword, secureTextEntry: true, autoCapitalize: "none", autoComplete: "password", editable: !localLoading }),
+                react_1.default.createElement(react_native_1.TextInput, { style: [styles.input, compact && styles.inputCompact, inputLook], placeholder: "Email", placeholderTextColor: look?.mutedText ?? theme_1.theme.colors.textSecondary, value: email, onChangeText: setEmail, keyboardType: "email-address", autoCapitalize: "none", autoComplete: "email", editable: !localLoading }),
+                react_1.default.createElement(react_native_1.TextInput, { style: [styles.input, compact && styles.inputCompact, inputLook], placeholder: "Password", placeholderTextColor: look?.mutedText ?? theme_1.theme.colors.textSecondary, value: password, onChangeText: setPassword, secureTextEntry: true, autoCapitalize: "none", autoComplete: "password", editable: !localLoading }),
                 react_1.default.createElement(AuthButton_1.AuthButton, { provider: "email", compact: compact, title: isSignUp ? 'Sign Up' : 'Sign In', onPress: handleEmailAuth, loading: localLoading && !!email, disabled: !email || !password || localLoading }),
                 showSignUp && (react_1.default.createElement(react_native_1.Pressable, { onPress: () => setIsSignUp(!isSignUp), disabled: localLoading, style: [styles.toggleButton, compact && styles.toggleButtonCompact] },
-                    react_1.default.createElement(react_native_1.Text, { style: [styles.toggleText, footerTextColor && { color: footerTextColor }, textBox, textGlow] }, isSignUp ? 'Already have an account? Sign In' : "Don't have an account? Sign Up"))))),
+                    react_1.default.createElement(react_native_1.Text, { style: [styles.toggleText, look?.mutedText && { color: look.mutedText }, footerTextColor && { color: footerTextColor }, textBox, textGlow] }, isSignUp ? 'Already have an account? Sign In' : "Don't have an account? Sign Up"))))),
             react_1.default.createElement(react_native_1.Pressable, { onPress: () => setUsePhoneAuth(!usePhoneAuth), disabled: localLoading, style: [styles.toggleButton, compact && styles.toggleButtonCompact] },
-                react_1.default.createElement(react_native_1.Text, { style: [styles.toggleText, footerTextColor && { color: footerTextColor }, textBox, textGlow] }, usePhoneAuth ? 'Use email instead' : 'Use phone number instead')),
+                react_1.default.createElement(react_native_1.Text, { style: [styles.toggleText, look?.mutedText && { color: look.mutedText }, footerTextColor && { color: footerTextColor }, textBox, textGlow] }, usePhoneAuth ? 'Use email instead' : 'Use phone number instead')),
             react_1.default.createElement(react_native_1.Pressable, { onPress: () => { setShowEmailForm(false); setUsePhoneAuth(false); }, disabled: localLoading, style: [styles.toggleButton, compact && styles.toggleButtonCompact] },
-                react_1.default.createElement(react_native_1.Text, { style: [styles.toggleText, footerTextColor && { color: footerTextColor }, textBox, textGlow] }, "Back to all sign-in options"))))));
+                react_1.default.createElement(react_native_1.Text, { style: [styles.toggleText, look?.mutedText && { color: look.mutedText }, footerTextColor && { color: footerTextColor }, textBox, textGlow] }, "Back to all sign-in options"))))));
+    // "Go to app" leaves the login screen; defaults to the same callback a fresh sign-in uses.
+    const goToApp = onGoToApp ?? onLoginSuccess;
     const signedInLabel = user?.displayName || user?.email || user?.phoneNumber || 'your account';
     // Logged-in state — shown when returning to /login while already authenticated.
     const loggedInContent = (react_1.default.createElement(react_native_1.View, { style: [
@@ -218,34 +228,69 @@ const LoginScreen = ({ onLoginSuccess, showSignUp = true, vanta, backgroundImage
             react_1.default.createElement(react_native_1.View, { style: styles.onlineBadge },
                 react_1.default.createElement(react_native_1.View, { style: styles.onlineDot }),
                 react_1.default.createElement(react_native_1.Text, { style: styles.onlineText }, "Online")),
-            react_1.default.createElement(react_native_1.Text, { style: [styles.title, headerTextColor && { color: headerTextColor }, textGlow] }, "You're logged in"),
-            react_1.default.createElement(react_native_1.Text, { style: [styles.subtitle, headerTextColor && { color: headerTextColor }, textGlow] },
+            react_1.default.createElement(react_native_1.Text, { style: [styles.title, look?.text && { color: look.text }, headerTextColor && { color: headerTextColor }, textGlow] }, "You're logged in"),
+            react_1.default.createElement(react_native_1.Text, { style: [styles.subtitle, look?.mutedText && { color: look.mutedText }, headerTextColor && { color: headerTextColor }, textGlow] },
                 "Signed in as ",
                 signedInLabel),
-            user?.displayName && user?.email ? (react_1.default.createElement(react_native_1.Text, { style: [styles.subtitle, headerTextColor && { color: headerTextColor }, textGlow] }, user.email)) : null),
+            user?.displayName && user?.email ? (react_1.default.createElement(react_native_1.Text, { style: [styles.subtitle, look?.mutedText && { color: look.mutedText }, headerTextColor && { color: headerTextColor }, textGlow] }, user.email)) : null),
         error && (react_1.default.createElement(react_native_1.View, { style: styles.errorContainer },
             react_1.default.createElement(react_native_1.Text, { style: styles.errorText }, error))),
-        react_1.default.createElement(AuthButton_1.AuthButton, { provider: "email", title: "Log Out", onPress: handleSignOut, loading: localLoading, disabled: localLoading }),
+        goToApp ? (react_1.default.createElement(AuthButton_1.AuthButton, { provider: "email", title: "Go to app", onPress: goToApp, disabled: localLoading })) : null,
+        goToApp ? (react_1.default.createElement(react_native_1.Pressable, { onPress: handleSignOut, disabled: localLoading, accessibilityRole: "button", accessibilityLabel: "Log Out", style: [
+                styles.secondaryButton,
+                look?.radius != null && { borderRadius: look.radius },
+                look?.border && { borderColor: look.border },
+                look?.surface && { backgroundColor: look.surface },
+                localLoading && { opacity: 0.6 },
+            ] },
+            react_1.default.createElement(react_native_1.Text, { style: [styles.secondaryButtonText, look?.text && { color: look.text }] }, "Log Out"))) : (react_1.default.createElement(AuthButton_1.AuthButton, { provider: "email", title: "Log Out", onPress: handleSignOut, loading: localLoading, disabled: localLoading })),
         react_1.default.createElement(react_native_1.Pressable, { onPress: handleSignOut, disabled: localLoading, style: [styles.toggleButton, compact && styles.toggleButtonCompact] },
-            react_1.default.createElement(react_native_1.Text, { style: [styles.toggleText, footerTextColor && { color: footerTextColor }, textBox, textGlow] }, "Not you? Log out to switch accounts"))));
-    const screenContent = user ? loggedInContent : formContent;
+            react_1.default.createElement(react_native_1.Text, { style: [styles.toggleText, look?.mutedText && { color: look.mutedText }, footerTextColor && { color: footerTextColor }, textBox, textGlow] }, "Not you? Log out to switch accounts"))));
+    // Emergency sign-in: hidden until the background is tapped three times quickly (only when the app passes emergencyLogin).
+    const [showEmergency, setShowEmergency] = (0, react_1.useState)(false);
+    const onBackgroundTap = (0, EmergencyLogin_1.useTripleTap)(() => setShowEmergency(true));
+    const tapCatcher = emergencyLogin && !showEmergency ? react_1.default.createElement(EmergencyLogin_1.BackgroundTapCatcher, { onPress: onBackgroundTap }) : null;
+    const card = emergencyLogin && showEmergency
+        ? react_1.default.createElement(EmergencyLogin_1.EmergencyLoginCard, { onSubmit: emergencyLogin, onCancel: () => setShowEmergency(false), look: look, cardColor: cardColor })
+        : user ? loggedInContent : formContent;
+    const screenContent = react_1.default.createElement(loginLook_1.LoginLookContext.Provider, { value: look ?? null }, card);
     if (background) {
         return (react_1.default.createElement(Container, { style: [styles.container, styles.containerCustomBg, fit], ...containerProps },
             background,
+            tapCatcher,
             aboveCard,
             compact && !user && fillAboveCard ? react_1.default.createElement(react_native_1.View, { style: styles.fillSlot }, fillAboveCard) : null,
             screenContent));
     }
     if (vanta && react_native_1.Platform.OS === 'web') {
-        return react_1.default.createElement(VantaBackground_1.VantaBackground, { vanta: vanta, backgroundImage: backgroundImage, inset: fitViewport }, screenContent);
+        return react_1.default.createElement(VantaBackground_1.VantaBackground, { vanta: vanta, backgroundImage: backgroundImage, inset: fitViewport },
+            tapCatcher,
+            screenContent);
     }
     const containerStyle = backgroundImage && react_native_1.Platform.OS === 'web'
         ? [styles.container, { backgroundImage: `url(${backgroundImage})`, backgroundSize: 'cover', backgroundPosition: 'center' }]
         : styles.container;
-    return (react_1.default.createElement(Container, { style: containerStyle, ...containerProps }, screenContent));
+    return (react_1.default.createElement(Container, { style: containerStyle, ...containerProps },
+        tapCatcher,
+        screenContent));
 };
 exports.LoginScreen = LoginScreen;
 const styles = react_native_1.StyleSheet.create({
+    secondaryButton: {
+        minHeight: 48,
+        borderRadius: 12,
+        borderWidth: 1,
+        borderColor: 'rgba(0,0,0,0.15)',
+        alignItems: 'center',
+        justifyContent: 'center',
+        paddingHorizontal: 16,
+        marginTop: 12,
+    },
+    secondaryButtonText: {
+        fontSize: 16,
+        fontWeight: '600',
+        color: '#111111',
+    },
     devBox: { borderWidth: 1, borderStyle: 'dashed', borderColor: '#f59e0b', backgroundColor: 'rgba(245,158,11,0.10)', borderRadius: 12, padding: 12, marginBottom: 12, gap: 8 },
     devTitle: { fontSize: 11, fontWeight: '800', letterSpacing: 1, color: '#b45309' },
     devRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },

@@ -81,6 +81,11 @@ export interface AuthConfig {
      * build on a local address (see src/dev/devLogin.ts); ignored otherwise.
      */
     devLogin?: import('../dev/devLogin').DevLoginConfig;
+    /**
+     * Watch the signed-in user's Firestore `access/<uid>` record and refresh the ID token as soon as an admin changes
+     * their roles (see accessDoc.ts). Default true; set false in an app that must not load Firestore.
+     */
+    watchAccess?: boolean;
 }
 export interface AuthContextValue {
     user: AuthUser | null;
@@ -196,6 +201,8 @@ export interface UserBadgeProps {
 }
 export interface LoginScreenProps {
     onLoginSuccess?: () => void;
+    /** Already signed in: the "Go to app" button. Defaults to onLoginSuccess; no button when neither is set. */
+    onGoToApp?: () => void;
     showSignUp?: boolean;
     /** Web-only: animated Vanta.js background */
     vanta?: VantaConfig;
@@ -250,5 +257,13 @@ export interface LoginScreenProps {
     textBackdropColor?: string;
     /** Soft dark text-shadow color (e.g. 'rgba(0,0,0,0.65)') on title, divider text and links — a lighter alternative to textBackdropColor. */
     textShadowColor?: string;
+    /** The app's own colours for buttons, inputs and text (components/loginLook.ts). Unset = the default look. */
+    look?: import('../components/loginLook').LoginLook;
+    /**
+     * Emergency (break-glass) sign-in for when Firebase is down: three quick taps on the page background reveal a form
+     * (email, password, authenticator code) that calls this. Omit it and the taps do nothing. The security is all on the
+     * server (`createBreakGlass` in @iris/site-access-server); the hidden tap only keeps the form out of sight.
+     */
+    emergencyLogin?: import('../components/EmergencyLogin').EmergencyLoginHandler;
 }
 //# sourceMappingURL=index.d.ts.map

@@ -26,6 +26,11 @@
       "types": "./dist/members/index.d.ts",
       "react-native": "./src/members/index.ts",
       "default": "./dist/members/index.js"
+    },
+    "./site-access": {
+      "types": "./dist/siteAccess/index.d.ts",
+      "react-native": "./src/siteAccess/index.ts",
+      "default": "./dist/siteAccess/index.js"
     }
   },
   "scripts": {
@@ -34,7 +39,7 @@
     "dev": "node watch.js",
     "setup-env": "node scripts/setup-env.js",
     "prepublishOnly": "npm run build",
-    "test": "rm -rf .test-build && tsc -p tsconfig.test.json && node --test .test-build/access/*.test.js .test-build/admin/*.test.js .test-build/members/*.test.js"
+    "test": "rm -rf .test-build && tsc -p tsconfig.test.json && node --test .test-build/access/*.test.js .test-build/admin/*.test.js .test-build/members/*.test.js .test-build/siteAccess/*.test.js && npm --prefix site-access-server test"
   },
   "keywords": [
     "react-native",
@@ -78,6 +83,8 @@
   "files": [
     "dist",
     "src",
-    "README.md"
+    "README.md",
+    "site-access-server/package.json",
+    "site-access-server/dist"
   ]
 }

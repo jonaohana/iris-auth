@@ -37,6 +37,7 @@ exports.useAuth = exports.AuthProvider = void 0;
 const react_1 = __importStar(require("react"));
 const auth_1 = require("firebase/auth");
 const authService_web_1 = require("../services/authService.web");
+const useAccessRevWatch_1 = require("./useAccessRevWatch");
 const roleHelpers_1 = require("./roleHelpers");
 const claims_1 = require("../access/claims");
 const devLogin_1 = require("../dev/devLogin");
@@ -161,6 +162,8 @@ const AuthProvider = ({ auth: authProp, config, children }) => {
         const authUser = await toAuthUser(current, /* forceRefresh */ true);
         setUser(authUser);
     };
+    // Instant role changes: refresh the token when an admin edits this user's access record.
+    (0, useAccessRevWatch_1.useAccessRevWatch)(auth, firebaseUser?.uid, firebaseUser?.claims, refreshUser, config.watchAccess !== false);
     const value = {
         user,
         loading: devPersona ? false : loading,

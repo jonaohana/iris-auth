@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, useEffect, ReactNode } from
 import { onAuthStateChanged, User, Auth } from 'firebase/auth';
 import { AuthService } from '../services/authService.web';
 import { AuthContextValue, AuthUser, AuthConfig, Role, Permission } from '../types';
+import { useAccessRevWatch } from './useAccessRevWatch';
 import { extractRoleInfo, checkRole, checkPermission, DEFAULT_SUPER_ROLES } from './roleHelpers';
 import { AccessClaims, parseClaims, isSuperAdmin, hasAppRole, hasTenantRole } from '../access/claims';
 import { DevPersona, devAuthUser, resolveDevPersonas, restoreDevSession, setDevSession } from '../dev/devLogin';
@@ -143,6 +144,9 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ auth: authProp, conf
     const authUser = await toAuthUser(current, /* forceRefresh */ true);
     setUser(authUser);
   };
+
+  // Instant role changes: refresh the token when an admin edits this user's access record.
+  useAccessRevWatch(auth, firebaseUser?.uid, firebaseUser?.claims, refreshUser, config.watchAccess !== false);
 
   const value: AuthContextValue = {
     user,

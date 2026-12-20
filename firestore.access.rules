@@ -1,0 +1,11 @@
+// Firestore rules for the admin access records (access/<uid>). NOT wired into firebase.json on purpose: the shared
+// iris-ef1ed project already has rules (siteAccess and others) and deploying a rules file replaces all of them.
+// Paste this block into the project's existing rules (Firebase console → Firestore → Rules) inside
+// `match /databases/{database}/documents { ... }`.
+//
+// Each user may read only their own record (the client watches it to refresh roles instantly). Nobody writes from a
+// client: iris-control's API and the syncAccessClaims function use the Admin SDK, which bypasses rules.
+match /access/{uid} {
+  allow read: if request.auth != null && request.auth.uid == uid;
+  allow write: if false;
+}

@@ -1,0 +1,12 @@
+{
+  "name": "@iris/rbac",
+  "version": "1.0.0",
+  "description": "Admin roles for iris backends: Firestore access records and the claims they produce (built from @iris/auth src/access). Node only, no dependencies.",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": ["dist", "package.json"],
+  "scripts": {
+    "build": "sh scripts/vendor.sh"
+  },
+  "license": "MIT"
+}

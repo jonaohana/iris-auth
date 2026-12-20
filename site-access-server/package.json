@@ -1,0 +1,24 @@
+{
+  "name": "@iris/site-access-server",
+  "version": "1.0.0",
+  "description": "Server half of the iris site password (pre-launch / staging lock): token, policy, attempt limits, HTTP handlers. Node only, no dependencies.",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "../node_modules/.bin/tsc -p tsconfig.build.json",
+    "test": "rm -rf .test-build && ../node_modules/.bin/tsc -p tsconfig.json --outDir .test-build --declaration false --declarationMap false && node --test .test-build/*.test.js",
+    "vendor": "sh scripts/vendor.sh"
+  },
+  "files": [
+    "dist",
+    "package.json"
+  ],
+  "license": "MIT"
+}

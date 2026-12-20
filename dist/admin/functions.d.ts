@@ -71,7 +71,7 @@ export declare function makeChangeAccessCallable(options?: {
 }): (data: ChangeAccessData, auth: CallableAuthLike | undefined | null) => Promise<{
     uid: string;
     role: string;
-    apps: Record<string, "staff" | "admin">;
+    apps: Record<string, "viewer" | "staff" | "admin">;
     tenants: Record<string, "staff" | "manager" | "owner">;
     sessionsRevoked: boolean;
 }>;

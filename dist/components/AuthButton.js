@@ -7,7 +7,9 @@ exports.AuthButton = void 0;
 const react_1 = __importDefault(require("react"));
 const react_native_1 = require("react-native");
 const theme_1 = require("../theme");
+const loginLook_1 = require("./loginLook");
 const AuthButton = ({ onPress, title, provider, loading = false, disabled = false, icon, compact = false, iconOnly = false, }) => {
+    const look = (0, loginLook_1.lookButton)((0, loginLook_1.useLoginLook)(), provider);
     const buttonStyle = [
         styles.button,
         compact && styles.buttonCompact,
@@ -17,6 +19,7 @@ const AuthButton = ({ onPress, title, provider, loading = false, disabled = fals
         provider === 'facebook' && styles.facebookButton,
         provider === 'email' && styles.emailButton,
         provider === 'phone' && styles.phoneButton,
+        ...look.button,
         disabled && styles.buttonDisabled,
     ];
     const textStyle = [
@@ -26,9 +29,12 @@ const AuthButton = ({ onPress, title, provider, loading = false, disabled = fals
         provider === 'facebook' && styles.facebookText,
         provider === 'email' && styles.emailText,
         provider === 'phone' && styles.phoneText,
+        ...look.text,
     ];
-    return (react_1.default.createElement(react_native_1.TouchableOpacity, { style: buttonStyle, onPress: onPress, disabled: disabled || loading, activeOpacity: 0.8, accessibilityRole: "button", accessibilityLabel: title }, loading ? (react_1.default.createElement(react_native_1.ActivityIndicator, { color: provider === 'google' ? theme_1.theme.colors.text : theme_1.theme.colors.textLight })) : (react_1.default.createElement(react_native_1.View, { style: styles.buttonContent },
-        icon && react_1.default.createElement(react_native_1.View, { style: iconOnly ? undefined : styles.iconContainer }, icon),
+    return (react_1.default.createElement(react_native_1.TouchableOpacity, { style: buttonStyle, onPress: onPress, disabled: disabled || loading, activeOpacity: 0.8, accessibilityRole: "button", accessibilityLabel: title }, loading ? (react_1.default.createElement(react_native_1.ActivityIndicator, { color: provider === 'google' ? theme_1.theme.colors.text : theme_1.theme.colors.textLight })) : (react_1.default.createElement(react_native_1.View, { style: [styles.buttonContent, look.lineUp && styles.buttonContentFull] },
+        icon && (react_1.default.createElement(react_native_1.View, { style: [styles.iconBox, !iconOnly && (look.lineUp ? styles.iconColumn : styles.iconContainer)] }, react_1.default.isValidElement(icon)
+            ? react_1.default.cloneElement(icon, { style: [icon.props.style, styles.iconGlyph, look.icon ? { color: look.icon } : null] })
+            : icon)),
         !iconOnly && react_1.default.createElement(react_native_1.Text, { style: textStyle }, title)))));
 };
 exports.AuthButton = AuthButton;
@@ -60,8 +66,32 @@ const styles = react_native_1.StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'center',
     },
+    buttonContentFull: {
+        alignSelf: 'stretch',
+        paddingHorizontal: 48,
+    },
     iconContainer: {
         marginRight: theme_1.theme.spacing.sm,
+    },
+    // Every mark sits in the same square, centred on the button's text line, whatever its glyph's own metrics.
+    iconBox: {
+        width: 22,
+        height: 22,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    iconGlyph: {
+        lineHeight: 22,
+        textAlign: 'center',
+        includeFontPadding: false,
+        textAlignVertical: 'center',
+    },
+    // With a look: the marks line up in one column at the button's left edge; the titles stay centred.
+    iconColumn: {
+        position: 'absolute',
+        left: 18,
+        top: '50%',
+        marginTop: -11,
     },
     googleButton: {
         backgroundColor: theme_1.theme.colors.background,

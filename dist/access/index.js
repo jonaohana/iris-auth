@@ -17,3 +17,4 @@ Object.defineProperty(exports, "__esModule", { value: true });
 __exportStar(require("./claims"), exports);
 __exportStar(require("./grant"), exports);
 __exportStar(require("./guards"), exports);
+__exportStar(require("./accessDoc"), exports);

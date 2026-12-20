@@ -315,6 +315,29 @@ their sessions.
 
 ---
 
+## Admins managed in Firestore (`access/<uid>`) — the source of truth
+
+Who administers what lives in one Firestore record per person, edited on iris-control's **Admins** screen:
+
+```
+access/<uid>  { email, owner?: true, superadmin?: true, apps?: { pixitube: 'admin', hermes: 'viewer' } }
+```
+
+- App roles: `viewer` < `staff` < `admin` (`hasAppRole(claims, app, min)`). Owners can manage super admins and other
+  owners; super admins manage app roles of everyone else. Rules: `authorizeAccessEdit` in `src/access/accessDoc.ts`.
+- The `syncAccessClaims` Cloud Function (`functions/src/accessSync.ts`) copies each record into custom claims:
+  `role: 'superadmin'` · `owner: true` · `apps` · `arev`. Tenants, permissions and other claims are left alone.
+  It bumps `rev` on the record when the claims change and revokes refresh tokens when access goes down.
+- Clients: `AuthProvider` watches the user's own record and force-refreshes the token when `rev` > token `arev`, so a
+  change applies in a second or two (`config.watchAccess: false` turns it off). Needs the rules in
+  `firestore.access.rules` (each user reads only their own record).
+- Servers: verify admin requests with `verifyIdToken(token, true)` (checkRevoked) so a removed admin is cut off at once.
+- Break-glass: `BREAK_GLASS_OWNER_EMAILS` (jona@jonaohana.com) is always owner + super admin, whatever Firestore says.
+- Store / team roles stay in each app's database (members, above). An app's own `User.role` only mirrors the claims.
+- Don't use `setRole` / `changeAccess` for platform or app roles any more: the next record write would undo them.
+
+---
+
 ## Enforcing roles in security rules
 
 Claims are available in rules as `request.auth.token.<claim>`.

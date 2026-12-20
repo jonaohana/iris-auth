@@ -12,7 +12,11 @@
   "include": [
     "src/access/**/*",
     "src/admin/**/*",
-    "src/members/**/*"
+    "src/members/**/*",
+    "src/siteAccess/pure.ts",
+    "src/siteAccess/pure.test.ts",
+    "src/siteAccess/client.ts",
+    "src/siteAccess/client.test.ts"
   ],
   "exclude": [
     "node_modules",

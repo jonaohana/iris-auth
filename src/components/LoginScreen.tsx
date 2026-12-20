@@ -17,9 +17,11 @@ import { VantaBackground } from './VantaBackground';
 import { theme } from '../theme';
 import { LoginScreenProps } from '../types';
 import { LoginLookContext } from './loginLook';
+import { BackgroundTapCatcher, EmergencyLoginCard, useTripleTap } from './EmergencyLogin';
 
 export const LoginScreen: React.FC<LoginScreenProps> = ({
   onLoginSuccess,
+  onGoToApp,
   showSignUp = true,
   vanta,
   backgroundImage,
@@ -37,6 +39,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
   textBackdropColor,
   textShadowColor,
   look,
+  emergencyLogin,
 }) => {
   const { signInWithGoogle, signInWithApple, signInWithFacebook, signInWithEmail, signUpWithEmail, error, loading, user, signOut, devPersonas, signInAsDev } =
     useAuth();
@@ -341,6 +344,8 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
     </View>
   );
 
+  // "Go to app" leaves the login screen; defaults to the same callback a fresh sign-in uses.
+  const goToApp = onGoToApp ?? onLoginSuccess;
   const signedInLabel = user?.displayName || user?.email || user?.phoneNumber || 'your account';
 
   // Logged-in state — shown when returning to /login while already authenticated.
@@ -362,12 +367,12 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
           <View style={styles.onlineDot} />
           <Text style={styles.onlineText}>Online</Text>
         </View>
-        <Text style={[styles.title, headerTextColor && { color: headerTextColor } as any, textGlow]}>You're logged in</Text>
-        <Text style={[styles.subtitle, headerTextColor && { color: headerTextColor } as any, textGlow]}>
+        <Text style={[styles.title, look?.text && { color: look.text }, headerTextColor && { color: headerTextColor } as any, textGlow]}>You're logged in</Text>
+        <Text style={[styles.subtitle, look?.mutedText && { color: look.mutedText }, headerTextColor && { color: headerTextColor } as any, textGlow]}>
           Signed in as {signedInLabel}
         </Text>
         {user?.displayName && user?.email ? (
-          <Text style={[styles.subtitle, headerTextColor && { color: headerTextColor } as any, textGlow]}>{user.email}</Text>
+          <Text style={[styles.subtitle, look?.mutedText && { color: look.mutedText }, headerTextColor && { color: headerTextColor } as any, textGlow]}>{user.email}</Text>
         ) : null}
       </View>
 
@@ -377,13 +382,35 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
         </View>
       )}
 
-      <AuthButton
-        provider="email"
-        title="Log Out"
-        onPress={handleSignOut}
-        loading={localLoading}
-        disabled={localLoading}
-      />
+      {goToApp ? (
+        <AuthButton provider="email" title="Go to app" onPress={goToApp} disabled={localLoading} />
+      ) : null}
+
+      {goToApp ? (
+        <Pressable
+          onPress={handleSignOut}
+          disabled={localLoading}
+          accessibilityRole="button"
+          accessibilityLabel="Log Out"
+          style={[
+            styles.secondaryButton,
+            look?.radius != null && { borderRadius: look.radius },
+            look?.border && { borderColor: look.border },
+            look?.surface && { backgroundColor: look.surface },
+            localLoading && { opacity: 0.6 },
+          ]}
+        >
+          <Text style={[styles.secondaryButtonText, look?.text && { color: look.text }]}>Log Out</Text>
+        </Pressable>
+      ) : (
+        <AuthButton
+          provider="email"
+          title="Log Out"
+          onPress={handleSignOut}
+          loading={localLoading}
+          disabled={localLoading}
+        />
+      )}
 
       <Pressable onPress={handleSignOut} disabled={localLoading} style={[styles.toggleButton, compact && styles.toggleButtonCompact]}>
         <Text style={[styles.toggleText, look?.mutedText && { color: look.mutedText }, footerTextColor && { color: footerTextColor } as any, textBox, textGlow]}>
@@ -393,12 +420,20 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
     </View>
   );
 
-  const screenContent = <LoginLookContext.Provider value={look ?? null}>{user ? loggedInContent : formContent}</LoginLookContext.Provider>;
+  // Emergency sign-in: hidden until the background is tapped three times quickly (only when the app passes emergencyLogin).
+  const [showEmergency, setShowEmergency] = useState(false);
+  const onBackgroundTap = useTripleTap(() => setShowEmergency(true));
+  const tapCatcher = emergencyLogin && !showEmergency ? <BackgroundTapCatcher onPress={onBackgroundTap} /> : null;
+  const card = emergencyLogin && showEmergency
+    ? <EmergencyLoginCard onSubmit={emergencyLogin} onCancel={() => setShowEmergency(false)} look={look} cardColor={cardColor} />
+    : user ? loggedInContent : formContent;
+  const screenContent = <LoginLookContext.Provider value={look ?? null}>{card}</LoginLookContext.Provider>;
 
   if (background) {
     return (
       <Container style={[styles.container, styles.containerCustomBg, fit]} {...containerProps}>
         {background}
+        {tapCatcher}
         {aboveCard}
         {compact && !user && fillAboveCard ? <View style={styles.fillSlot}>{fillAboveCard}</View> : null}
         {screenContent}
@@ -407,7 +442,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
   }
 
   if (vanta && Platform.OS === 'web') {
-    return <VantaBackground vanta={vanta} backgroundImage={backgroundImage} inset={fitViewport}>{screenContent}</VantaBackground>;
+    return <VantaBackground vanta={vanta} backgroundImage={backgroundImage} inset={fitViewport}>{tapCatcher}{screenContent}</VantaBackground>;
   }
 
   const containerStyle = backgroundImage && Platform.OS === 'web'
@@ -416,12 +451,28 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
 
   return (
     <Container style={containerStyle} {...containerProps}>
+      {tapCatcher}
       {screenContent}
     </Container>
   );
 };
 
 const styles = StyleSheet.create({
+  secondaryButton: {
+    minHeight: 48,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: 'rgba(0,0,0,0.15)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 16,
+    marginTop: 12,
+  },
+  secondaryButtonText: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#111111',
+  },
   devBox: { borderWidth: 1, borderStyle: 'dashed', borderColor: '#f59e0b', backgroundColor: 'rgba(245,158,11,0.10)', borderRadius: 12, padding: 12, marginBottom: 12, gap: 8 },
   devTitle: { fontSize: 11, fontWeight: '800', letterSpacing: 1, color: '#b45309' },
   devRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },

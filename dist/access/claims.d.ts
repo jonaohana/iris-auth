@@ -1,5 +1,5 @@
 export declare const SUPER_ADMIN_ROLE = "superadmin";
-export declare const APP_ROLES: readonly ["staff", "admin"];
+export declare const APP_ROLES: readonly ["viewer", "staff", "admin"];
 export declare const TENANT_ROLES: readonly ["staff", "manager", "owner"];
 export type AppRole = (typeof APP_ROLES)[number];
 export type TenantRole = (typeof TENANT_ROLES)[number];
