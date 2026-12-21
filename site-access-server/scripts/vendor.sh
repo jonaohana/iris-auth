@@ -8,7 +8,7 @@
 set -eu
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
 IRIS="$(cd "$HERE/../.." && pwd)"
-APPS="pixitube ganjahub everglee flakeasaurus forsparta hermes papermonsters raindbowscout iris-control"
+APPS="pixitube ganjahub everglee flakeasaurus forsparta hermes papermonsters raindbowscout bringmethemoon iris-control"
 (cd "$HERE" && ../node_modules/.bin/tsc -p tsconfig.build.json)
 if [ "${1:-}" = "--all" ]; then set -- $(for a in $APPS; do echo "$IRIS/$a/backend"; done); fi
 for backend in "$@"; do

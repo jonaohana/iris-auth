@@ -164,3 +164,15 @@ test('changing SITE_PASSWORD signs everyone out but keeps the signing key; inter
   assert.equal(typeof pub.internalPass(), 'string');
   assert.equal(pub.internalPass(), pub.internalPass(), 'cached');
 });
+
+test('alwaysLocked: no password and a Firestore "off" still lock; only accounts get in', async () => {
+  const site = createSiteAccess({ ...opts, password: '', alwaysLocked: true, source: { load: async () => ({ enabled: false, passwordHash: '', username: '', emails: [], revokedBefore: 0 }) as any } });
+  const locked = await call(site.middleware, { originalUrl: '/api/apps' });
+  assert.equal(locked.status, 401);
+  const status: any = (await call(site.status, {})).body;
+  assert.equal(status.required, true);
+  assert.equal(status.password, false);
+  const wrong = await call(site.unlock, { method: 'POST', originalUrl: '/api/site-access', body: { password: '' } });
+  assert.notEqual(wrong.status, 200);
+  assert.throws(() => createSiteAccess({ ...opts, password: '', secret: '', alwaysLocked: true }), /signing secret is missing/);
+});

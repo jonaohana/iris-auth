@@ -33,7 +33,8 @@ export function createSiteAccess(opts) {
     const noindex = opts.noindex ?? true;
     const attempts = opts.attempts ?? createMemoryAttemptStore(opts.limits ?? DEFAULT_LIMITS, now);
     const secret = (opts.secret ?? '').trim();
-    const canLock = envPassword.length > 0 || !!opts.source;
+    const always = opts.alwaysLocked === true;
+    const canLock = always || envPassword.length > 0 || !!opts.source;
     if (canLock && opts.production && !secret) {
         throw new Error(`${app}: the site password is configured but the signing secret is missing. Set it before deploying.`);
     }
@@ -45,7 +46,7 @@ export function createSiteAccess(opts) {
     const keyHex = siteKeyHex(signingSecret, app, stage);
     const envState = {
         from: 'env',
-        enabled: envPassword.length > 0,
+        enabled: always || envPassword.length > 0,
         pv: envPassword ? passwordVersion(signingSecret, accessIdentity(envUsername, envPassword)) : undefined,
         revokedBefore: 0,
         username: envUsername,
@@ -55,7 +56,7 @@ export function createSiteAccess(opts) {
     };
     const remoteState = (c) => ({
         from: 'remote',
-        enabled: c.enabled,
+        enabled: always || c.enabled,
         revokedBefore: c.revokedBefore,
         username: c.passwordHash ? c.username : '',
         hasPassword: !!c.passwordHash,

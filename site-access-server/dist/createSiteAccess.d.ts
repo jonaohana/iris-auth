@@ -36,6 +36,11 @@ export interface SiteAccessOptions {
     /** Wrong-password store; default this process's memory. Pass a Redis-backed one when running more than one server. */
     attempts?: AttemptStore;
     limits?: AttemptLimits;
+    /**
+     * Never public: with no password anywhere (and even when the Firestore document says off) the lock stays on and only
+     * accounts get in (owners, superadmins, invited emails, people with a role on the app). For the control panel itself.
+     */
+    alwaysLocked?: boolean;
     /** Default: send `X-Robots-Tag: noindex, nofollow` on every answer while locked. */
     noindex?: boolean;
     now?: () => number;

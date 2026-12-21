@@ -9,7 +9,7 @@ brings its splash. Visitors get in with the site password **or** by signing in w
 | Client | `iris-auth/src/siteAccess` → `@iris/auth/site-access` | pass storage, fetch wrapper, `SiteAccessGate`, default splash, `useSiteAccessForm`, `firebaseSiteAccount` |
 | Control | iris-control (charmedenterprises.com) → Admin → **Site access** | per app + stage: lock on/off, change password, invited emails, sign everyone out |
 
-Apps on it: pixitube (reference, strict, native too), ganjahub, everglee, flakeasaurus, forsparta, hermes, papermonsters, raindbowscout.
+Apps on it: pixitube (reference, strict, native too), ganjahub, everglee, flakeasaurus, forsparta, hermes, papermonsters, raindbowscout, bringmethemoon.
 
 ## Where the settings live (two sides)
 Firestore in the shared project **iris-ef1ed**, doc `siteAccess/<app>__<stage>` (stage: `local`, `dev`, `test`, `prod`;
@@ -61,6 +61,11 @@ A custom splash calls `useSiteAccessForm(props)` and only draws. Show the passwo
 ## Not covered
 The web bundle itself (HTML/JS on Amplify/CloudFront) is still downloadable; only the API and its data are locked.
 For a fully private stage also turn on Amplify branch password protection or a CloudFront function.
+
+## Always locked (iris-control)
+`alwaysLocked: true` keeps the lock on even with no password anywhere and the Firestore document set to off: only
+accounts get in (owners, superadmins, invited emails, a role on the app). iris-control turns it on for every deployed
+stage, and uses `@iris/auth/site-access-core` (the gate without the iris sign-in) with its own Firebase sign-in.
 
 ## Emergency sign-in (break-glass, works with Firebase down)
 A hidden admin way in for owners when Firebase sign-in is down. Three quick taps on the login screen's **background**

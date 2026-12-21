@@ -53,6 +53,11 @@ export interface SiteAccessOptions {
   /** Wrong-password store; default this process's memory. Pass a Redis-backed one when running more than one server. */
   attempts?: AttemptStore;
   limits?: AttemptLimits;
+  /**
+   * Never public: with no password anywhere (and even when the Firestore document says off) the lock stays on and only
+   * accounts get in (owners, superadmins, invited emails, people with a role on the app). For the control panel itself.
+   */
+  alwaysLocked?: boolean;
   /** Default: send `X-Robots-Tag: noindex, nofollow` on every answer while locked. */
   noindex?: boolean;
   now?: () => number;
@@ -107,7 +112,8 @@ export function createSiteAccess(opts: SiteAccessOptions) {
   const attempts = opts.attempts ?? createMemoryAttemptStore(opts.limits ?? DEFAULT_LIMITS, now);
 
   const secret = (opts.secret ?? '').trim();
-  const canLock = envPassword.length > 0 || !!opts.source;
+  const always = opts.alwaysLocked === true;
+  const canLock = always || envPassword.length > 0 || !!opts.source;
   if (canLock && opts.production && !secret) {
     throw new Error(`${app}: the site password is configured but the signing secret is missing. Set it before deploying.`);
   }
@@ -119,7 +125,7 @@ export function createSiteAccess(opts: SiteAccessOptions) {
   const keyHex = siteKeyHex(signingSecret, app, stage);
   const envState: State = {
     from: 'env',
-    enabled: envPassword.length > 0,
+    enabled: always || envPassword.length > 0,
     pv: envPassword ? passwordVersion(signingSecret, accessIdentity(envUsername, envPassword)) : undefined,
     revokedBefore: 0,
     username: envUsername,
@@ -129,7 +135,7 @@ export function createSiteAccess(opts: SiteAccessOptions) {
   };
   const remoteState = (c: RemoteConfig): State => ({
     from: 'remote',
-    enabled: c.enabled,
+    enabled: always || c.enabled,
     revokedBefore: c.revokedBefore,
     username: c.passwordHash ? c.username : '',
     hasPassword: !!c.passwordHash,
