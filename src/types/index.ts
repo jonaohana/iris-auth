@@ -240,6 +240,8 @@ export interface LoginScreenProps {
   background?: ReactNode;
   /** Rendered directly above the card (e.g. a logo) — used with `background`. */
   aboveCard?: ReactNode;
+  /** Rendered directly below the card (e.g. privacy and terms links) — used with `background`. */
+  belowCard?: ReactNode;
   /**
    * Native only: content that fills ALL the space above the card (e.g. an animated
    * hero + live feed). The card drops to the bottom in a compact form (tighter
@@ -263,6 +265,10 @@ export interface LoginScreenProps {
    * available on web for short / narrow screens.
    */
   compactCard?: boolean;
+  /** Words on the button that opens the email form. Default "Log in with email / password", which wraps on a narrow phone. */
+  emailTitle?: string;
+  /** Shows "Forgot your password?" under the password box: send the email with the link (Firebase sendPasswordResetEmail). Off when not given. */
+  onForgotPassword?: (email: string) => Promise<void>;
   /** Card background (any CSS color) — overrides the white modalOpacity card. */
   cardColor?: string;
   /** Translucent box color (any CSS color, e.g. 'rgba(0,0,0,0.45)') drawn behind title, divider text and links — use with light header/footer text colors on a see-through card. */

@@ -4,11 +4,11 @@
 #   "@iris/rbac": "file:./vendored/rbac"
 # and its Dockerfile already copies `vendored` before `npm ci`.
 #   sh scripts/vendor.sh                  build only
-#   sh scripts/vendor.sh ../../pixitube/backend [...]
+#   sh scripts/vendor.sh ../../../pixitube/backend [...]
 #   sh scripts/vendor.sh --all            every app below
 set -eu
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
-IRIS="$(cd "$HERE/../.." && pwd)"
+IRIS="$(cd "$HERE/../../.." && pwd)"
 APPS="iris-control pixitube"
 mkdir -p "$HERE/src"
 for f in claims accessDoc; do

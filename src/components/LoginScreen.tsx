@@ -12,6 +12,8 @@ import {
 } from 'react-native';
 import { useAuth } from '../hooks';
 import { AuthButton } from './AuthButton';
+import { authWords } from './authWords';
+import { ForgotPassword } from './ForgotPassword';
 import { PhoneLoginInput } from './PhoneLoginInput';
 import { VantaBackground } from './VantaBackground';
 import { theme } from '../theme';
@@ -32,9 +34,12 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
   background,
   aboveCard,
   fillAboveCard,
+  belowCard,
+  onForgotPassword,
   bottomInset,
   fitViewport,
   compactCard,
+  emailTitle = 'Log in with email / password',
   cardColor,
   textBackdropColor,
   textShadowColor,
@@ -182,7 +187,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
 
         {error && (
           <View style={styles.errorContainer}>
-            <Text style={styles.errorText}>{error}</Text>
+            <Text style={styles.errorText}>{authWords(error)}</Text>
           </View>
         )}
 
@@ -262,7 +267,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
           <AuthButton
             provider="email"
             compact={compact}
-            title="Log in with email / password"
+            title={emailTitle}
             onPress={() => setShowEmailForm(true)}
             disabled={localLoading}
             icon={<Text style={styles.emailIcon}>✉</Text>}
@@ -305,6 +310,10 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                   loading={localLoading && !!email}
                   disabled={!email || !password || localLoading}
                 />
+
+                {onForgotPassword && !isSignUp ? (
+                  <ForgotPassword email={email} onSend={onForgotPassword} disabled={localLoading} textStyle={[styles.toggleText, look?.mutedText && { color: look.mutedText }, footerTextColor && { color: footerTextColor } as any, textBox, textGlow]} />
+                ) : null}
 
                 {showSignUp && (
                   <Pressable
@@ -378,7 +387,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
 
       {error && (
         <View style={styles.errorContainer}>
-          <Text style={styles.errorText}>{error}</Text>
+          <Text style={styles.errorText}>{authWords(error)}</Text>
         </View>
       )}
 
@@ -437,6 +446,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
         {aboveCard}
         {compact && !user && fillAboveCard ? <View style={styles.fillSlot}>{fillAboveCard}</View> : null}
         {screenContent}
+        {belowCard}
       </Container>
     );
   }

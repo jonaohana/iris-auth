@@ -9,7 +9,7 @@ const path = require('path');
 const { execSync } = require('child_process');
 
 const WATCH_DIR = path.join(__dirname, 'src');
-const TRIGGER_FILE = path.join(__dirname, '../everglee/src/contexts/AuthContext.tsx');
+const TRIGGER_FILE = path.join(__dirname, '../../everglee/src/contexts/AuthContext.tsx');
 
 console.log('🔍 Watching iris-auth/src for changes...');
 console.log(`   Will trigger rebuild by touching: ${path.relative(process.cwd(), TRIGGER_FILE)}`);
